@@ -1,0 +1,462 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ==========================================================================
+   CLOCKED OUT — "Golden Hour, Inverted" material system: stark paper/ink
+   contrast, near-zero shadow, hairline borders doing the work shadows used
+   to do, and ONE accent color used sparingly (never as a CTA fill — CTAs
+   are max-contrast ink-on-paper). Colors and typography only revert here;
+   structure, spacing, elevation model, and motion are unchanged from the
+   Aura Connect pass.
+
+   MATERIAL PHILOSOPHY: cards are FLAT — a solid near-paper fill, a hairline
+   border, and at most a whisper of shadow. Real translucent `backdrop-filter`
+   glass is reserved for a small number of functional layers that float over
+   changing content (top nav, walkthrough tooltip, sheets) — never stacked.
+   ========================================================================== */
+
+:root {
+  /* ---- Canvas & neutrals — warm paper base, near-black ink (never pure
+     white, never pure black) ---- */
+  --bg: #ffffff; /* canvas */
+  --surface: #f7f6f4; /* the flat card fill — one step off paper */
+  --surface-2: #f0efec; /* deeper secondary surface */
+  --surface-high: #ebe9e4; /* one step deeper still */
+  --surface-lowest: #ffffff; /* reserved for the highest elevation only (modals/popovers) */
+  --paper: var(--surface); /* card "face" alias */
+  --paper-deep: var(--surface-2);
+  --ink: #16140f; /* near-black, barely warm — primary text */
+  --ink-soft: #6f6b63; /* secondary text */
+  --ink-faint: #bcb8b0; /* disabled/placeholder */
+
+  /* ---- Primary — Ink (branding, primary actions, deep contrast). No
+     separate brand hue in this system: CTAs are max-contrast ink-on-paper. ---- */
+  --primary: #16140f;
+  --primary-strong: #16140f; /* CTA fills */
+  --on-primary: #ffffff;
+  --primary-container: #ffedd9; /* pale amber wash — persona/keepsake moments only */
+  --on-primary-container: #16140f;
+
+  /* ---- Secondary — kept neutral; this system doesn't spend a second hue. ---- */
+  --secondary: #6f6b63;
+  --secondary-container: #f0efec;
+  --on-secondary-container: #16140f;
+
+  /* ---- Accent — Sun: the one warm spark (highlights, active states,
+     verified checks, the splash 5 PM moment). Never a CTA fill, never body text. ---- */
+  --sun: #ff7a33;
+  --accent: var(--sun);
+  --accent-strong: #e2591c; /* text-on-light emphasis, large sizes only */
+  --amber: #ffc98a; /* lighter accent — card "photography" art only */
+  --on-accent: #ffffff;
+  --accent-ink: var(--on-accent);
+
+  /* ---- Category hues — the four Personalized-Reveal buckets (currently
+     unused; Interests reads category art from lib/data/categoryArt.ts). ---- */
+  --cat-move-play: #3e8159;
+  --cat-learn-grow: #b98a2a;
+  --cat-create-express: #a76384;
+  --cat-explore-life: #4c948c;
+
+  /* ---- Functional ---- */
+  --success: #3e8159;
+  --warning: #b8742a;
+  --error: #bb4a3e;
+  --on-error: #ffffff;
+
+  /* ---- Semantic aliases ---- */
+  --line: rgba(20, 18, 14, 0.1); /* ink-tinted hairline */
+  --line-soft: rgba(20, 18, 14, 0.06);
+
+  /* ---- Flat card shadows: barely-there. Hairline borders carry most of the
+     elevation signal. ---- */
+  --shadow-1: 0 1px 1px rgba(20, 18, 14, 0.03);
+  --shadow-2: 0 1px 3px rgba(20, 18, 14, 0.05), 0 1px 1px rgba(20, 18, 14, 0.03);
+  --shadow-3: 0 12px 28px -14px rgba(20, 18, 14, 0.22), 0 2px 6px rgba(20, 18, 14, 0.06);
+
+  /* ---- Real glass (functional overlays only — nav, tooltip, sheets) ---- */
+  --glass-fill: rgba(255, 255, 255, 0.78);
+  --glass-border: rgba(20, 18, 14, 0.08);
+
+  /* ---- Card "photography" gradient — legacy alias, category art now reads
+     from lib/data/categoryArt.ts's own gradients. ---- */
+  --sun-grad: linear-gradient(210deg, var(--amber) 0%, var(--sun) 60%, var(--accent-strong) 100%);
+
+  /* ---- Custom easing curves (emil-design-eng) — default CSS easings read as
+     weak/generic. Stronger, more intentional curves everywhere motion
+     happens outside framer's spring system. ---- */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+* {
+  box-sizing: border-box;
+}
+html,
+body {
+  padding: 0;
+  margin: 0;
+}
+
+body {
+  color: var(--ink);
+  font-family: var(--font-body), ui-sans-serif, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  background: var(--paper);
+  min-height: 100dvh;
+}
+
+h1,
+h2,
+h3,
+.display {
+  font-family: var(--font-display), ui-sans-serif, sans-serif;
+  font-optical-sizing: auto;
+}
+
+.tnum {
+  font-family: var(--font-display), ui-sans-serif, sans-serif;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+
+/* ==========================================================================
+   DEVICE FRAME — a real phone chrome on desktop; the app-frame just fills the
+   true viewport on an actual phone (media query below drops the bezel).
+   ========================================================================== */
+.device-backdrop {
+  min-height: 100dvh;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2.5rem 1rem;
+  background: radial-gradient(120% 100% at 50% 0%, #f4f4f2 0%, #e7e6e2 55%, #d7d5cf 100%);
+}
+.device-frame {
+  position: relative;
+  /* Width and height must shrink TOGETHER on short viewports — an explicit
+     width alongside a height constrained by max-height defeats
+     aspect-ratio (it only fills in a dimension left `auto`), which used to
+     squash the frame short-but-not-narrower and clip content top/bottom.
+     Deriving both from the same min() keeps the 390:844 shape intact. */
+  width: min(390px, calc((100dvh - 5rem) * (390 / 844)));
+  height: min(844px, calc(100dvh - 5rem));
+  aspect-ratio: 390 / 844;
+  flex-shrink: 0;
+  background: #19181a;
+  border-radius: 3rem;
+  padding: 14px;
+  box-shadow:
+    0 44px 90px -24px rgba(10, 10, 10, 0.35),
+    0 12px 32px -10px rgba(10, 10, 10, 0.25),
+    inset 0 0 0 2px rgba(255, 255, 255, 0.05);
+}
+.device-screen {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 2.25rem;
+  overflow: hidden;
+  background: var(--paper);
+  --frame-inset-top: 50px;
+  --frame-inset-bottom: 30px;
+}
+/* Film-grain noise mesh — a fixed post-process layer over the ENTIRE
+   composed screen (above cards, glass, even overlays), the way premium
+   product UIs (Eight Sleep, Ultrahuman) texture an otherwise flat surface.
+   feTurbulence noise tiled small + very low opacity + multiply blend, so it
+   reads as material grain rather than visible static. */
+.device-screen::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 200;
+  pointer-events: none;
+  opacity: 0.05;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 180px 180px;
+}
+@media (prefers-reduced-transparency: reduce) {
+  .device-screen::after {
+    opacity: 0.03;
+  }
+}
+.device-island {
+  position: absolute;
+  top: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 96px;
+  height: 26px;
+  background: #060606;
+  border-radius: 20px;
+  z-index: 50;
+  pointer-events: none;
+}
+.device-home-indicator {
+  position: absolute;
+  bottom: 22px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 116px;
+  height: 4px;
+  border-radius: 2px;
+  background: rgba(20, 18, 14, 0.35);
+  z-index: 50;
+  pointer-events: none;
+}
+
+@media (max-width: 500px) {
+  .device-backdrop {
+    padding: 0;
+    background: var(--paper);
+  }
+  .device-frame {
+    width: 100%;
+    height: 100dvh;
+    max-height: none;
+    aspect-ratio: auto;
+    border-radius: 0;
+    padding: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+  .device-screen {
+    border-radius: 0;
+    --frame-inset-top: max(env(safe-area-inset-top), 12px);
+    --frame-inset-bottom: max(env(safe-area-inset-bottom), 8px);
+  }
+  .device-island,
+  .device-home-indicator {
+    display: none;
+  }
+}
+
+/* ---- The mobile frame: transparent; the fixed Atmosphere shows through ---- */
+.app-frame {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding-top: var(--frame-inset-top, 24px);
+  padding-bottom: var(--frame-inset-bottom, 16px);
+}
+
+/* ==========================================================================
+   FLAT CARDS — the default surface for almost everything: lists, chips,
+   inputs, stacked-card peeks. A near-white fill, a hairline border, one soft
+   shadow. No backdrop-filter, no inset highlight tricks.
+   ========================================================================== */
+.pane-1,
+.pane-2,
+.pane-3 {
+  position: relative;
+  background: var(--surface);
+  border: 1px solid var(--line-soft);
+}
+.pane-1 {
+  box-shadow: var(--shadow-1);
+}
+.pane-2 {
+  box-shadow: var(--shadow-2);
+}
+.pane-3 {
+  box-shadow: var(--shadow-3);
+}
+
+/* ==========================================================================
+   GLASS — real backdrop-filter, reserved for functional floating chrome
+   (top nav, walkthrough tooltip, menus). Never stack two of these.
+   ========================================================================== */
+.glass-1,
+.glass-2,
+.glass-3 {
+  position: relative;
+  background-color: var(--glass-fill);
+  background-clip: padding-box;
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  backdrop-filter: blur(20px) saturate(160%);
+  border: 1px solid var(--glass-border);
+}
+.glass-1 {
+  box-shadow: var(--shadow-1);
+}
+.glass-2 {
+  box-shadow: var(--shadow-2);
+}
+.glass-3 {
+  box-shadow: var(--shadow-3);
+}
+
+/* Uppercase tracked eyebrow label — section headers, form labels. Matches
+   Eight Sleep's "TEMPERATURE" / "BIOMETRICS" / "ACTIVATION METHODS" caps. */
+.eyebrow {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+/* Hairline-divided settings-style row — label left, value/accessory right. */
+.list-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--line);
+  padding-top: 1rem;
+  padding-bottom: 1rem;
+}
+.list-row:last-child {
+  border-bottom: none;
+}
+
+/* ==========================================================================
+   MOTION — ambient drift keyframes (springs live in JS via Framer Motion,
+   see lib/motion.ts).
+   ========================================================================== */
+@keyframes drift {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(3%, -2%, 0) scale(1.06);
+  }
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.985);
+    filter: blur(3px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: blur(0);
+  }
+}
+.animate-fade-up {
+  animation: fadeInUp 0.38s var(--ease-out) both;
+}
+
+/* A screen dissolving itself away before the next one takes over — used
+   locally (component state + a matched setTimeout), never at the Stage
+   level, so the handoff between the first couple of screens feels like one
+   continuous motion instead of an instant cut followed by a fade-in. */
+@keyframes dissolveOut {
+  from {
+    opacity: 1;
+    transform: scale(1);
+    filter: blur(0);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.025);
+    filter: blur(5px);
+  }
+}
+.animate-dissolve-out {
+  animation: dissolveOut 0.32s var(--ease-in-out) both;
+}
+
+/* Universal press feedback — every pressable element in the app should use
+   this (or an equivalent) so the UI always feels like it's listening. */
+.pressable {
+  transition: transform 140ms var(--ease-out);
+}
+.pressable:active {
+  transform: scale(0.97);
+}
+
+/* ---- Arrival bloom — the one deliberately bigger flourish in the app,
+   reserved for the single moment onboarding hands off into the real app
+   (see components/ArrivalOverlay.tsx). Plain CSS, not framer-motion: it has
+   to survive a screen unmount/remount underneath it, and a JS-driven
+   animation risks the exact stuck-mid-transition class of bug the Stage
+   fade-up fix (OnboardingFlow.tsx) was written to avoid. Growing from
+   scale(0) is deliberate here — it's a point-source of light blooming
+   outward, not an object materializing from nothing. */
+@keyframes arrivalBloom {
+  0% {
+    opacity: 0.95;
+    transform: translate(-50%, -50%) scale(0);
+  }
+  30% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(0.56);
+  }
+  /* Hold at full coverage — this is the window the screen swaps underneath
+     the bloom (see OnboardingContext.arrive), so the cut is never visible. */
+  52% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(0.64);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+.animate-arrival-bloom {
+  width: 2600px;
+  height: 2600px;
+  animation: arrivalBloom 1.05s var(--ease-out) forwards;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+  /* Without this, animated content changing height above the fold (card
+     entrance animations, staggered reveals) can trigger the browser's
+     scroll-anchoring and silently jump these containers away from their
+     intended scrollTop: 0 start. */
+  overflow-anchor: none;
+}
+
+/* ==========================================================================
+   ACCESSIBILITY FLOOR
+   ========================================================================== */
+:focus-visible {
+  outline: 2px solid var(--sun);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* Reduced transparency / contrast: kill glass, use solid warm fills so text
+   never sits on an unreadable blurred backdrop. */
+@media (prefers-reduced-transparency: reduce) {
+  .glass-1,
+  .glass-2,
+  .glass-3 {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background: var(--surface);
+  }
+}
+
+/* Reduced motion: drop ambient drift + entrance animations. Framer Motion
+   springs are swapped to fades in JS via useReducedMotion(). */
+@media (prefers-reduced-motion: reduce) {
+  .animate-fade-up {
+    animation: none;
+  }
+  [data-drift] {
+    animation: none !important;
+  }
+  .animate-arrival-bloom {
+    animation: none;
+    opacity: 0;
+  }
+}

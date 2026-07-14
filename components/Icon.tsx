@@ -1,0 +1,125 @@
+import {
+  Briefcase,
+  Laptop,
+  Phone,
+  Paperclip,
+  Dumbbell,
+  Bike,
+  Music2,
+  Camera,
+  CalendarDays,
+  Plane,
+  Target,
+  Feather,
+  Users,
+  Footprints,
+  Sparkles,
+  Palette,
+  Gamepad2,
+  UtensilsCrossed,
+  HeartPulse,
+  Bluetooth,
+  Globe,
+  Search,
+  Layers,
+  Compass,
+  Newspaper,
+  Plus,
+  CircleUser,
+  Trophy,
+  Check,
+  Coffee,
+  BookOpen,
+  Mail,
+  Heart,
+  Puzzle,
+  Waves,
+  Tent,
+  Wind,
+  HandHeart,
+  Clapperboard,
+  Volleyball,
+  Dice5,
+  Joystick,
+  PersonStanding,
+  Repeat,
+  Medal,
+  CircleDot,
+  Flower2,
+  Pencil,
+  type LucideIcon,
+} from "lucide-react";
+
+/**
+ * The full monoline icon vocabulary for the app. One curated whitelist, one
+ * place to tune stroke weight — that consistency is what sells "line icon
+ * system" instead of "grab bag of icons." No emoji anywhere; this is the only
+ * approved way to put a glyph on screen.
+ */
+export const ICONS = {
+  briefcase: Briefcase,
+  laptop: Laptop,
+  phone: Phone,
+  paperclip: Paperclip,
+  dumbbell: Dumbbell,
+  bike: Bike,
+  music: Music2,
+  camera: Camera,
+  calendar: CalendarDays,
+  plane: Plane,
+  target: Target,
+  feather: Feather,
+  users: Users,
+  footprints: Footprints,
+  sparkles: Sparkles,
+  palette: Palette,
+  gaming: Gamepad2,
+  cooking: UtensilsCrossed,
+  heartPulse: HeartPulse,
+  bluetooth: Bluetooth,
+  globe: Globe,
+  search: Search,
+  layers: Layers,
+  compass: Compass,
+  feed: Newspaper,
+  plus: Plus,
+  profile: CircleUser,
+  trophy: Trophy,
+  check: Check,
+  coffee: Coffee,
+  book: BookOpen,
+  mail: Mail,
+  heart: Heart,
+  puzzle: Puzzle,
+  waves: Waves,
+  tent: Tent,
+  wind: Wind,
+  volunteer: HandHeart,
+  movies: Clapperboard,
+  volleyball: Volleyball,
+  dice: Dice5,
+  joystick: Joystick,
+  personStanding: PersonStanding,
+  repeat: Repeat,
+  medal: Medal,
+  circleDot: CircleDot,
+  flower: Flower2,
+  pencil: Pencil,
+} satisfies Record<string, LucideIcon>;
+
+export type IconName = keyof typeof ICONS;
+
+export function Icon({
+  name,
+  size = 18,
+  strokeWidth = 1.75,
+  className = "",
+}: {
+  name: IconName;
+  size?: number;
+  strokeWidth?: number;
+  className?: string;
+}) {
+  const Cmp = ICONS[name];
+  return <Cmp size={size} strokeWidth={strokeWidth} className={className} />;
+}

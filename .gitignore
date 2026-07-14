@@ -1,0 +1,25 @@
+# dependencies
+/node_modules
+
+# next.js build output
+/.next/
+/out/
+
+# typescript
+*.tsbuildinfo
+next-env.d.ts
+
+# misc
+.DS_Store
+*.pem
+
+# local env files
+.env*.local
+
+# impeccable design-hook cache (local audit state, not project source)
+/.impeccable/
+
+# Claude Code personal overrides — machine-specific paths + permission
+# history, not shared project config. See .claude/launch.json (kept) for
+# the actual shared dev-server config.
+.claude/settings.local.json
